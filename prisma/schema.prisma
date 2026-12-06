@@ -41,10 +41,27 @@ model Project {
   template  ProjectTemplate
   ownerId   String
   owner     User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  files     ProjectFile[]
   createdAt DateTime        @default(now()) @map("created_at")
   updatedAt DateTime        @updatedAt @map("updated_at")
 
   @@index([ownerId])
+}
+
+model ProjectFile {
+  id          String   @id @default(cuid()) @map("_id")
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parentId    String?
+  name        String
+  nameKey     String
+  isDirectory Boolean  @default(false)
+  content     String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([projectId, parentId, nameKey])
+  @@index([projectId, parentId])
 }
 
 model Account {

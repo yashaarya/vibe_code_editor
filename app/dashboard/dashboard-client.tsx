@@ -2,6 +2,7 @@
 
 import type { ProjectTemplate } from "@prisma/client";
 import {
+  ArrowUpRight,
   CalendarDays,
   Clock3,
   Code2,
@@ -15,6 +16,7 @@ import {
   Trash2,
   Pencil,
 } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -423,6 +425,19 @@ export default function DashboardClient({
                               {formatDate(project.updatedAt)}
                             </p>
                           </div>
+                        </div>
+                        <div className="mt-4 flex justify-end border-t pt-3">
+                          <Link
+                            href={`/playground/${project.id}`}
+                            className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground"
+                            aria-label={`Open ${project.name} in Playground`}
+                          >
+                            Open project
+                            <ArrowUpRight
+                              className="size-4"
+                              aria-hidden="true"
+                            />
+                          </Link>
                         </div>
                       </article>
                     );
