@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-
-import SignOutButton from "./sign-out-button";
+import { db } from "@/lib/db";
+import DashboardClient from "./dashboard-client";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -9,18 +9,29 @@ export default async function DashboardPage() {
     redirect("/auth/sign-in?callbackUrl=%2Fdashboard");
   }
 
+  const projects = await db.project.findMany({
+    where: { ownerId: session.user.id },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      template: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gray-100 px-4 py-10">
-      <section className="w-full max-w-lg rounded-xl bg-card p-8 text-center text-card-foreground shadow-sm ring-1 ring-foreground/10">
-        <h1 className="text-2xl font-semibold">Your dashboard</h1>
-        <p className="mt-2 text-muted-foreground">
-          Welcome{session.user.name ? `, ${session.user.name}` : ""}. You are
-          signed in.
-        </p>
-        <div className="mt-6 flex justify-center">
-          <SignOutButton />
-        </div>
-      </section>
-    </main>
+    <DashboardClient
+      user={{
+        name: session.user.name ?? null,
+        email: session.user.email ?? null,
+      }}
+      projects={projects.map((project) => ({
+        ...project,
+        createdAt: project.createdAt.toISOString(),
+        updatedAt: project.updatedAt.toISOString(),
+      }))}
+    />
   );
 }

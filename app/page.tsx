@@ -1,12 +1,9 @@
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-100 py-2">
-      <Button asChild>
-        <Link href="/auth/sign-in">Get Started</Link>
-      </Button>
-    </div>
+export default async function Home() {
+  const session = await auth();
+  redirect(
+    session?.user ? "/dashboard" : "/auth/sign-in?callbackUrl=%2Fdashboard",
   );
 }

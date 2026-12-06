@@ -1,35 +1,55 @@
 generator client {
   provider = "prisma-client-js"
-  
 }
 
-datasource db { 
+datasource db {
   provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
-enum UserRole{
+enum UserRole {
   ADMIN
   USER
   PREMIUM_USER
 }
 
 //sample user schema
-model User{
-  id String @id @default(cuid()) @map("_id")
-  name String?
-  email String? @unique
+model User {
+  id            String    @id @default(cuid()) @map("_id")
+  name          String?
+  email         String?   @unique
   emailVerified DateTime? @map("email_verified")
-  image String?
-  accounts Account[]
-  role UserRole @default(USER)
-  createdAt DateTime @default(now()) @map("created_at")
-
+  image         String?
+  accounts      Account[]
+  projects      Project[]
+  role          UserRole  @default(USER)
+  createdAt     DateTime  @default(now()) @map("created_at")
 }
 
-model Account{
-  id                String @id @default(cuid()) @map("_id")
-  userId            String @map("user_id")
+enum ProjectTemplate {
+  REACT
+  NEXTJS
+  VUE
+  ANGULAR
+  EXPRESS
+  HONO
+}
+
+model Project {
+  id        String          @id @default(cuid()) @map("_id")
+  name      String
+  template  ProjectTemplate
+  ownerId   String
+  owner     User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@index([ownerId])
+}
+
+model Account {
+  id                String  @id @default(cuid()) @map("_id")
+  userId            String  @map("user_id")
   type              String
   provider          String
   providerAccountId String
@@ -45,6 +65,4 @@ model Account{
 
   @@unique([provider, providerAccountId])
   @@index([userId])
-
-
 }

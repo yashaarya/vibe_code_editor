@@ -21,12 +21,18 @@ export default function SignOutButton() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Button type="button" onClick={handleSignOut} disabled={pending}>
+    <div className="flex items-center gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={handleSignOut}
+        disabled={pending}
+      >
         {pending ? "Signing out..." : "Sign out"}
       </Button>
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="max-w-40 text-xs text-destructive">
           Sign-out failed. Please try again.
         </p>
       )}
